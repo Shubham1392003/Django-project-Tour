@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}My Trips{% endblock %}
+
+{% block content %}
+
+<!-- ================= MY SELECTED TRIPS ================= -->
+<h2 class="mb-4 fw-bold">
+    My Selected Trips
+</h2>
+
+{% if tours %}
+<div class="row">
+    {% for tour in tours %}
+    <div class="col-md-4 mb-4">
+        <div class="card shadow">
+            <img src="{{ tour.image.url }}" class="card-img-top" style="height:200px; object-fit:cover;">
+            <div class="card-body">
+                <h5>{{ tour.name }}</h5>
+                <p class="fw-bold text-success">₹{{ tour.price }} / person</p>
+
+                <a href="{% url 'remove' tour.id %}" class="btn btn-danger w-100">
+                    Remove
+                </a>
+<a href="{% url 'tourDetail' tour.id %}"
+   class="btn btn-success btn-lg mt-3 d-block mx-auto text-center btn-pay "
+   style="width: 85%;">
+    💳 Proceed to Complete
+</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <h5>No trips selected yet ✈️</h5>
+    <p>Start exploring amazing tour packages.</p>
+    <a href="/" class="btn btn-primary mt-2">Browse Tours</a>
+</div>
+{% endif %}
+
+<hr class="my-5">
+
+<!-- ================= BOOKING HISTORY ================= -->
+<h2 class="mb-4 fw-bold">
+    📜 Booking History
+</h2>
+
+{% if bookings %}
+<div class="table-responsive">
+    <table class="table table-bordered align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Tour</th>
+                <th>Persons</th>
+                <th>Booking Date</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.tour.name }}</td>
+                <td>{{ b.persons }}</td>
+                <td>{{ b.booking_date }}</td>
+                <td class="fw-bold text-success">₹{{ b.total_amount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-secondary text-center">
+    <p class="mb-0">No bookings made yet.</p>
+</div>
+{% endif %}
+
+{% endblock %}

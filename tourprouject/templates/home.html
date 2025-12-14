@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% block title %}Tour Booking{% endblock %}
+
+{% block content %}
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .card {
+        border-radius: 15px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+    .card a{
+        background-color: #000000ff;
+        color: white;
+    }
+    .card a:hover{
+        background-color: #ffffffff;
+        color: black;
+    }
+
+    .card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+    }
+
+    .row:hover > :not(:hover) {
+        transform: scale(0.95);
+        opacity: 0.7;
+    }
+
+    .btn-primary {
+        border-radius: 25px;
+    }
+
+    /* Horizontal slider */
+    .horizontal-scroll {
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+        padding: 15px 5px;
+        scrollbar-width: none;
+    }
+
+    .horizontal-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
+    .h-card {
+        min-width: 260px;
+        border-radius: 15px;
+    }
+
+.hero-slider {
+    position: relative;
+    height: 750px;
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    overflow: hidden;
+    border-radius: 20px;
+    margin-bottom: 50px;
+   
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1s ease;
+    z-index: 1;
+}
+
+.hero-slide.active {
+    opacity: 1;
+    z-index: 2;
+}
+
+.hero-overlay {
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    padding: 40px;
+}
+
+.hero-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    color: white;
+}
+
+.hero-left {
+    max-width: 60%;
+    animation: slideLeft 1s ease;
+}
+
+.hero-right {
+    animation: slideRight 1s ease;
+}
+
+@keyframes slideLeft {
+    from { transform: translateX(-60px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideRight {
+    from { transform: translateX(60px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+    .hero-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+    .hero-left {
+        max-width: 100%;
+    }
+}
+
+</style>
+
+
+{% if tours %}
+<div class="hero-slider mb-5">
+
+    {% for tour in tours %}
+    <div class="hero-slide {% if forloop.first %}active{% endif %}"
+         style="background-image:url('{{ tour.image.url }}')">
+
+        <div class="hero-overlay">
+            <div class="hero-content">
+
+                <!-- LEFT -->
+                <div class="hero-left">
+                    <h1>{{ tour.name }}</h1>
+                    <h5>{{ tour.duration }}</h5>
+                    <p class="fw-bold fs-4 text-success">
+                        ₹{{ tour.price }} / person
+                    </p>
+                    <p>{{ tour.description|truncatewords:25 }}</p>
+                </div>
+
+                <!-- RIGHT -->
+                <div class="hero-right">
+                    <a href="{% url 'tourDetail' tour.id %}"
+                       class="btn btn-light btn-lg">
+                        View Package
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+{% endif %}
+
+
+
+<!-- GRID (first 6 tours) -->
+<p class="text-center text-muted mb-40">
+    Discover amazing destinations at the best prices
+</p>
+<div class="row">
+    {% for tour in tours %}
+    <div class="col-md-4 mb-4 tour-item"
+         style="{% if forloop.counter > 6 %}display:none{% endif %}">
+        <div class="card shadow">
+            <img src="{{ tour.image.url }}" class="card-img-top" style="height:200px; object-fit:cover;">
+            <div class="card-body">
+                <h5 class="card-title">{{ tour.name }}</h5>
+                <p class="fw-bold text-success">₹{{ tour.price }} / person</p>
+                <p class="text-muted">{{ tour.duration }}</p>
+                <a href="{% url 'tourDetail' tour.id %}" class="btn btn-primary w-100">
+    View Package
+</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if tours|length > 6 %}
+<button id="show-more-btn" class="btn btn-dark px-4 d-block mx-auto mt-3">
+    Show More
+</button>
+<button id="show-less-btn" class="btn btn-dark px-4 d-none mx-auto mt-3">
+    Show Less
+</button>
+{% endif %}
+
+<hr class="my-5">
+
+<!-- FEATURED TOURS -->
+<h3>Featured Tours</h3>
+
+
+     <div class="horizontal-scroll">
+    {% for tour in tours %}
+    <div class="card h-card shadow">
+        <img src="{{ tour.image.url }}" class="card-img-top" style="height:150px; object-fit:cover;">
+        <div class="card-body">
+            <h6>{{ tour.name }}</h6>
+            <p class="fw-bold text-success">₹{{ tour.price }}</p>
+             <a href="{% url 'tourDetail' tour.id %}" class="btn btn-primary w-100">
+    View Package
+</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+
+<script>
+    const moreBtn = document.getElementById("show-more-btn");
+    const lessBtn = document.getElementById("show-less-btn");
+    const items = document.querySelectorAll(".tour-item");
+
+    if (moreBtn) {
+        moreBtn.onclick = () => {
+            items.forEach(i => i.style.display = "block");
+            moreBtn.classList.add("d-none");
+            lessBtn.classList.remove("d-none");
+        };
+    }
+
+    if (lessBtn) {
+        lessBtn.onclick = () => {
+            items.forEach((i, idx) => {
+                if (idx > 5) i.style.display = "none";
+            });
+            lessBtn.classList.add("d-none");
+            moreBtn.classList.remove("d-none");
+        };
+    }
+
+    const slides = document.querySelectorAll(".hero-slide");
+    let index = 0;
+
+    setInterval(() => {
+        slides[index].classList.remove("active");
+        index = (index + 1) % slides.length;
+        slides[index].classList.add("active");
+    }, 2000); // change slide every 2 seconds
+</script>
+
+{% endblock %}

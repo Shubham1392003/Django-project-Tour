@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Payment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow p-4">
+            <h3 class="mb-3">Dummy Payment</h3>
+
+            <p><strong>Tour:</strong> {{ tour.name }}</p>
+            <p><strong>Persons:</strong> {{ booking.persons }}</p>
+            <p class="fs-4 fw-bold text-success">
+    Total Amount: ₹{{ booking.total_amount }}
+</p>
+
+            <form method="POST" action="{% url 'booking_success' %}">
+                {% csrf_token %}
+                <input type="text" class="form-control mb-3" placeholder="Card Number" required>
+                <input type="text" class="form-control mb-3" placeholder="Expiry Date" required>
+                <input type="text" class="form-control mb-3" placeholder="CVV" required>
+
+                <button class="btn btn-success w-100">
+                    Pay Now (Dummy)
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
